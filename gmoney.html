@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G-MONEY</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #281765;
+}
+
+.screen {
+    display: none;
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.screen.active {
+    display: block;
+}
+
+/* =====================================
+   SPLASH SCREEN - ORIGINAL DESIGN
+===================================== */
+
+#splashScreen {
+    background: linear-gradient(
+        110deg,
+        #281765 0%,
+        #2c1973 48%,
+        #321d85 100%
+    );
+
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+#splashScreen.active {
+    display: flex;
+}
+
+.splash-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(-1px);
+}
+
+/* CUSTOM G LOGO */
+
+.splash-logo {
+    width: 220px;
+    height: 250px;
+    display: block;
+    overflow: visible;
+}
+
+.splash-logo path {
+    fill: none;
+    stroke: #00AEEF;
+    stroke-width: 9.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* MONEY WORDMARK */
+
+.splash-name {
+    color: #FFFFFF;
+    font-size: 72px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    line-height: 1;
+    margin-top: 2px;
+}
+
+/* Smaller screens */
+
+@media (max-width: 500px) {
+    .splash-logo {
+        width: 190px;
+        height: 215px;
+    }
+
+    .splash-name {
+        font-size: 60px;
+    }
+}
+
+/* =====================================
+   LOGIN SCREEN
+===================================== */
+
+#loginScreen {
+    background: #F7F8FC;
+}
+
+.login-header {
+    height: 190px;
+    background: linear-gradient(
+        130deg,
+        #21145B,
+        #301B78
+    );
+    position: relative;
+    overflow: hidden;
+    padding: 48px 25px;
+}
+
+.login-header::before {
+    content: "G G G G G G G G G G G G G G G G";
+    position: absolute;
+    inset: 0;
+    color: rgba(0, 174, 255, 0.12);
+    font-size: 42px;
+    font-weight: bold;
+    line-height: 65px;
+    letter-spacing: 12px;
+    word-spacing: 12px;
+    transform: rotate(-15deg) scale(1.4);
+}
+
+.login-header h2 {
+    position: relative;
+    color: white;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.login-content {
+    padding: 35px 25px;
+}
+
+.login-content h1 {
+    color: #24145F;
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.signup-text {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 35px;
+}
+
+.signup-text span {
+    color: #291663;
+    font-weight: bold;
+}
+
+.field {
+    margin-bottom: 23px;
+}
+
+.field label {
+    display: block;
+    color: #333;
+    font-size: 14px;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.field input {
+    width: 100%;
+    height: 55px;
+    border: 1px solid #e3e3e8;
+    border-radius: 8px;
+    padding: 0 15px;
+    outline: none;
+    background: white;
+    font-size: 15px;
+}
+
+.field input:focus {
+    border-color: #291663;
+}
+
+.password-box {
+    position: relative;
+}
+
+.password-box input {
+    padding-right: 50px;
+}
+
+.eye {
+    position: absolute;
+    right: 16px;
+    top: 18px;
+    color: #777;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.forgot {
+    text-align: right;
+    color: #08ADEA;
+    font-size: 14px;
+    margin-top: -8px;
+    margin-bottom: 35px;
+}
+
+.proceed-btn {
+    position: absolute;
+    bottom: 30px;
+    left: 25px;
+    width: calc(100% - 50px);
+    height: 55px;
+    border: none;
+    border-radius: 35px;
+    background: #281765;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* =====================================
+   LOADING SCREEN
+===================================== */
+
+.loading-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.94);
+    z-index: 20;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.loading-overlay.show {
+    display: flex;
+}
+
+.spinner {
+    width: 42px;
+    height: 42px;
+    border: 4px solid #ddd;
+    border-top-color: #281765;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.loading-overlay p {
+    margin-top: 15px;
+    color: #281765;
+    font-size: 14px;
+}
+
+/* =====================================
+   PIN SCREEN
+===================================== */
+
+#pinScreen {
+    background: white;
+}
+
+.close-btn {
+    position: absolute;
+    top: 25px;
+    right: 22px;
+    width: 37px;
+    height: 37px;
+    border-radius: 50%;
+    background: #111;
+    color: white;
+    border: none;
+    font-size: 23px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+}
+
+.pin-heading {
+    position: absolute;
+    top: 19%;
+    width: 100%;
+    text-align: center;
+    color: #171717;
+    font-size: 23px;
+    font-weight: 600;
+}
+
+.pin-dots {
+    position: absolute;
+    top: 31%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 17px;
+}
+
+.pin-dot {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #E1E1E1;
+}
+
+.pin-dot.filled {
+    background: #281765;
+}
+
+/* =====================================
+   PIN FAILED MESSAGE
+===================================== */
+
+.pin-error {
+    display: none;
+    position: absolute;
+    top: 39%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    text-align: center;
+    z-index: 4;
+}
+
+.pin-error.show {
+    display: block;
+}
+
+.pin-error h3 {
+    color: #E53935;
+    font-size: 19px;
+    margin-bottom: 7px;
+}
+
+.pin-error p {
+    color: #555;
+    font-size: 13px;
+}
+
+/* =====================================
+   PIN KEYPAD
+===================================== */
+
+.keypad {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 53%;
+    background: #F5F5F7;
+    border-radius: 27px 27px 0 0;
+    padding: 12px 12px 20px;
+
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+
+    gap: 9px;
+    justify-items: center;
+    align-items: center;
+}
+
+.key {
+    width: min(19vw, 9.5vh, 150px);
+    height: min(19vw, 9.5vh, 150px);
+    max-width: 72px;
+    max-height: 72px;
+    min-width: 48px;
+    min-height: 48px;
+
+    border-radius: 50%;
+    background: white;
+    border: none;
+    color: #281765;
+    font-size: 23px;
+    font-weight: 600;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+
+.key:active {
+    background: #e9e5f4;
+}
+
+.key.empty {
+    visibility: hidden;
+}
+
+.key.delete {
+    font-size: 23px;
+}
+
+/* SMALL SCREEN ADJUSTMENTS */
+
+@media (max-height: 650px) {
+    .keypad {
+        height: 55%;
+        gap: 5px;
+        padding-top: 7px;
+        padding-bottom: 10px;
+    }
+
+    .pin-heading {
+        top: 14%;
+    }
+
+    .pin-dots {
+        top: 25%;
+    }
+
+    .pin-error {
+        top: 33%;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =================================
+     SPLASH SCREEN
+================================== -->
+
+<section id="splashScreen" class="screen active">
+
+    <div class="splash-brand">
+
+        <svg
+            class="splash-logo"
+            viewBox="0 0 220 250"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-label="G-MONEY logo"
+        >
+
+            <!-- Outer G shape -->
+            <path d="
+                M 72 61
+                L 169 48
+                C 183 46 190 39 187 28
+                C 185 17 176 15 165 18
+                L 83 29
+                C 73 30 67 37 66 48
+                L 51 173
+                C 49 191 58 202 76 202
+                L 169 202
+                C 181 202 190 195 194 183
+                L 207 143
+                C 211 131 204 122 191 121
+            "/>
+
+            <!-- Inner overlapping G shape -->
+            <path d="
+                M 78 59
+                L 67 163
+                C 66 177 72 185 86 185
+                L 160 185
+                C 171 185 176 180 180 169
+                L 194 126
+                C 198 116 192 109 180 108
+                L 124 104
+                C 111 103 105 96 107 85
+                C 109 74 117 70 129 71
+                L 178 74
+                C 190 75 194 82 192 94
+            "/>
+
+        </svg>
+
+        <div class="splash-name">MONEY</div>
+
+    </div>
+
+</section>
+
+
+<!-- =================================
+     LOGIN SCREEN
+================================== -->
+
+<section id="loginScreen" class="screen">
+
+    <div class="login-header">
+        <h2>Login</h2>
+    </div>
+
+    <div class="login-content">
+
+        <h1>Login into your account</h1>
+
+        <p class="signup-text">
+            Don't have an account?
+            <span>• Sign up here</span>
+        </p>
+
+        <form id="loginForm">
+
+            <div class="field">
+
+                <label>Mobile Number</label>
+
+                <input
+                    type="tel"
+                    id="mobile"
+                    placeholder="Enter mobile number"
+                    required
+                >
+
+            </div>
+
+            <div class="field">
+
+                <label>Password</label>
+
+                <div class="password-box">
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter password"
+                        required
+                    >
+
+                    <span class="eye" id="eyeButton">◉</span>
+
+                </div>
+
+            </div>
+
+            <p class="forgot">Forgot Password?</p>
+
+            <button class="proceed-btn" type="submit">
+                Proceed
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+
+        <div class="spinner"></div>
+
+        <p>Please wait...</p>
+
+    </div>
+
+</section>
+
+
+<!-- =================================
+     PIN SCREEN
+================================== -->
+
+<section id="pinScreen" class="screen">
+
+    <button class="close-btn" id="closePin">×</button>
+
+    <h2 class="pin-heading">
+        Please enter your PIN.
+    </h2>
+
+    <div class="pin-dots">
+
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+
+    </div>
+
+    <!-- FAILED MESSAGE -->
+
+    <div class="pin-error" id="pinError">
+
+        <h3>Failed!</h3>
+
+        <p>PIN verification failed. Please try again.</p>
+
+    </div>
+
+    <!-- NUMBER KEYPAD -->
+
+    <div class="keypad">
+
+        <button class="key" data-number="1">1</button>
+        <button class="key" data-number="2">2</button>
+        <button class="key" data-number="3">3</button>
+
+        <button class="key" data-number="4">4</button>
+        <button class="key" data-number="5">5</button>
+        <button class="key" data-number="6">6</button>
+
+        <button class="key" data-number="7">7</button>
+        <button class="key" data-number="8">8</button>
+        <button class="key" data-number="9">9</button>
+
+        <button class="key empty"></button>
+        <button class="key" data-number="0">0</button>
+        <button class="key delete" id="deletePin">⌫</button>
+
+    </div>
+
+</section>
+
+
+<script>
+
+/* =================================
+   SCREEN ELEMENTS
+================================= */
+
+const splashScreen =
+    document.getElementById("splashScreen");
+
+const loginScreen =
+    document.getElementById("loginScreen");
+
+const pinScreen =
+    document.getElementById("pinScreen");
+
+const loginForm =
+    document.getElementById("loginForm");
+
+const loadingOverlay =
+    document.getElementById("loadingOverlay");
+
+const pinError =
+    document.getElementById("pinError");
+
+const pinDots =
+    document.querySelectorAll(".pin-dot");
+
+
+/* =================================
+   PIN VARIABLES
+================================= */
+
+let enteredPIN = "";
+let pinLocked = false;
+let failureTimer = null;
+
+
+/* =================================
+   SCREEN NAVIGATION
+================================= */
+
+function showScreen(screen) {
+
+    document.querySelectorAll(".screen").forEach(item => {
+
+        item.classList.remove("active");
+
+    });
+
+    screen.classList.add("active");
+
+}
+
+
+/* =================================
+   SPLASH TO LOGIN
+================================= */
+
+setTimeout(() => {
+
+    showScreen(loginScreen);
+
+}, 2500);
+
+
+/* =================================
+   PASSWORD VISIBILITY
+================================= */
+
+document.getElementById("eyeButton")
+.addEventListener("click", () => {
+
+    const password =
+        document.getElementById("password");
+
+    password.type =
+        password.type === "password"
+        ? "text"
+        : "password";
+
+});
+
+
+/* =================================
+   LOGIN SUBMISSION
+================================= */
+
+loginForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    loadingOverlay.classList.add("show");
+
+    setTimeout(() => {
+
+        loadingOverlay.classList.remove("show");
+
+        resetPIN();
+
+        showScreen(pinScreen);
+
+    }, 3000);
+
+});
+
+
+/* =================================
+   UPDATE PIN DOTS
+================================= */
+
+function updateDots() {
+
+    pinDots.forEach((dot, index) => {
+
+        dot.classList.toggle(
+            "filled",
+            index < enteredPIN.length
+        );
+
+    });
+
+}
+
+
+/* =================================
+   RESET PIN
+================================= */
+
+function resetPIN() {
+
+    clearTimeout(failureTimer);
+
+    enteredPIN = "";
+
+    pinLocked = false;
+
+    pinError.classList.remove("show");
+
+    updateDots();
+
+}
+
+
+/* =================================
+   FAILED PIN RESPONSE
+================================= */
+
+function handlePINComplete() {
+
+    pinLocked = true;
+
+    pinError.classList.add("show");
+
+    failureTimer = setTimeout(() => {
+
+        enteredPIN = "";
+
+        pinLocked = false;
+
+        pinError.classList.remove("show");
+
+        updateDots();
+
+    }, 2000);
+
+}
+
+
+/* =================================
+   ENTER PIN
+================================= */
+
+function addPIN(number) {
+
+    if (pinLocked || enteredPIN.length >= 4) {
+        return;
+    }
+
+    enteredPIN += number;
+
+    updateDots();
+
+    if (enteredPIN.length === 4) {
+
+        handlePINComplete();
+
+    }
+
+}
+
+
+/* =================================
+   KEYPAD NUMBER BUTTONS
+================================= */
+
+document.querySelectorAll("[data-number]")
+.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        addPIN(button.dataset.number);
+
+    });
+
+});
+
+
+/* =================================
+   DELETE PIN
+================================= */
+
+document.getElementById("deletePin")
+.addEventListener("click", () => {
+
+    if (pinLocked) return;
+
+    enteredPIN = enteredPIN.slice(0, -1);
+
+    updateDots();
+
+});
+
+
+/* =================================
+   CLOSE PIN SCREEN
+================================= */
+
+document.getElementById("closePin")
+.addEventListener("click", () => {
+
+    resetPIN();
+
+    showScreen(loginScreen);
+
+});
+
+
+/* =================================
+   PHYSICAL KEYBOARD SUPPORT
+================================= */
+
+document.addEventListener("keydown", event => {
+
+    if (!pinScreen.classList.contains("active")) {
+        return;
+    }
+
+    if (/^[0-9]$/.test(event.key)) {
+
+        addPIN(event.key);
+
+    }
+
+    if (
+        event.key === "Backspace" &&
+        !pinLocked
+    ) {
+
+        enteredPIN = enteredPIN.slice(0, -1);
+
+        updateDots();
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
