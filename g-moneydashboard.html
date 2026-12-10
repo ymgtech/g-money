@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YMG Boss Admin Dashboard</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f5f9;
+  color: #172033;
+}
+
+header {
+  background: #101827;
+  color: white;
+  padding: 25px 20px;
+}
+
+header h1 {
+  font-size: 24px;
+  letter-spacing: .5px;
+}
+
+header p {
+  color: #aab6c8;
+  margin-top: 7px;
+  font-size: 13px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.stat-card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #00000008;
+}
+
+.stat-card p {
+  color: #718096;
+  font-size: 13px;
+}
+
+.stat-card h2 {
+  font-size: 30px;
+  margin-top: 10px;
+}
+
+.section {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 3px 12px #00000008;
+}
+
+.section-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  border-radius: 7px;
+  padding: 10px 13px;
+  font-weight: 600;
+}
+
+.delete-all {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.order {
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 15px;
+}
+
+.order-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.date {
+  color: #718096;
+  font-size: 12px;
+}
+
+.field {
+  margin-bottom: 17px;
+}
+
+.field label {
+  display: block;
+  color: #718096;
+  font-size: 11px;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+
+.field-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #f7f9fc;
+  padding: 11px;
+  border-radius: 7px;
+}
+
+.field-content span {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.copy-btn {
+  background: #e8efff;
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.delete-btn {
+  background: #fff0f0;
+  color: #dc2626;
+}
+
+.empty {
+  text-align: center;
+  color: #718096;
+  padding: 35px 10px;
+}
+
+.search {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce2eb;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  outline: none;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #8490a1;
+  font-size: 12px;
+}
+
+@media(max-width: 500px) {
+  header h1 { font-size: 20px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .section { padding: 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>YMG BOSS ADMIN DASHBOARD</h1>
+  <p>Customer Delivery Information Management</p>
+</header>
+
+<div class="container">
+
+  <div class="stats">
+    <div class="stat-card">
+      <p>Total Submissions</p>
+      <h2 id="total">0</h2>
+    </div>
+
+    <div class="stat-card">
+      <p>Today's Submissions</p>
+      <h2 id="today">0</h2>
+    </div>
+  </div>
+
+  <div class="section">
+
+    <div class="section-top">
+      <h3>Customer Details</h3>
+      <button class="delete-all" onclick="deleteAll()">
+        Delete All
+      </button>
+    </div>
+
+    <input
+      class="search"
+      id="search"
+      placeholder="Search number, address or postal code..."
+      oninput="renderOrders()"
+    >
+
+    <div id="orders">
+      <div class="empty">Connecting to Firebase...</div>
+    </div>
+
+  </div>
+
+</div>
+
+<footer>
+  YMG BOSS ADMIN PANEL
+</footer>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  onSnapshot,
+  query,
+  orderBy,
+  deleteDoc,
+  doc,
+  writeBatch
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+  getAuth,
+  onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// INSERT YOUR FIREBASE CONFIGURATION HERE
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.firebasestorage.app",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const ordersRef = collection(db, "deliveryDetails");
+
+let orders = [];
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    document.getElementById("orders").innerHTML =
+      '<div class="empty">Please sign in with your authorized admin account.</div>';
+    return;
+  }
+
+  // Only authorized admins should be permitted
+  // by your Firebase security rules.
+
+  const q = query(ordersRef, orderBy("createdAt", "desc"));
+
+  onSnapshot(q, (snapshot) => {
+    orders = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    updateStats();
+    renderOrders();
+
+  }, (error) => {
+    console.error(error);
+    document.getElementById("orders").innerHTML =
+      '<div class="empty">Could not load submissions. Check Firebase permissions.</div>';
+  });
+});
+
+function formatDate(timestamp) {
+  if (!timestamp) return "Date unavailable";
+
+  const date = timestamp.toDate
+    ? timestamp.toDate()
+    : new Date(timestamp);
+
+  return date.toLocaleString();
+}
+
+function updateStats() {
+  document.getElementById("total").textContent =
+    orders.length;
+
+  const today = new Date().toDateString();
+
+  const todayCount = orders.filter(order => {
+    if (!order.createdAt) return false;
+
+    const date = order.createdAt.toDate
+      ? order.createdAt.toDate()
+      : new Date(order.createdAt);
+
+    return date.toDateString() === today;
+  }).length;
+
+  document.getElementById("today").textContent =
+    todayCount;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+window.copyText = async function(value) {
+  try {
+    await navigator.clipboard.writeText(String(value ?? ""));
+    alert("Copied successfully!");
+  } catch {
+    alert("Copy failed. Please try again.");
+  }
+};
+
+window.deleteOrder = async function(id) {
+  if (!confirm("Delete this customer submission?")) return;
+
+  try {
+    await deleteDoc(doc(db, "deliveryDetails", id));
+  } catch (error) {
+    alert("Could not delete this submission.");
+    console.error(error);
+  }
+};
+
+window.deleteAll = async function() {
+  if (!orders.length) {
+    alert("There are no submissions to delete.");
+    return;
+  }
+
+  if (!confirm(
+    "Are you sure you want to permanently delete ALL customer submissions?"
+  )) return;
+
+  try {
+    // Firestore batches allow up to 500 operations.
+    for (let i = 0; i < orders.length; i += 500) {
+      const batch = writeBatch(db);
+
+      orders.slice(i, i + 500).forEach(order => {
+        batch.delete(doc(db, "deliveryDetails", order.id));
+      });
+
+      await batch.commit();
+    }
+  } catch (error) {
+    alert("Could not delete all submissions.");
+    console.error(error);
+  }
+};
+
+window.renderOrders = function() {
+  const container = document.getElementById("orders");
+  const search = document.getElementById("search")
+    .value.toLowerCase();
+
+  const filtered = orders.filter(order =>
+    [
+      order.number,
+      order.houseAddress,
+      order.postalCode
+    ].some(value =>
+      String(value ?? "").toLowerCase().includes(search)
+    )
+  );
+
+  if (!filtered.length) {
+    container.innerHTML =
+      '<div class="empty">No customer submissions found.</div>';
+    return;
+  }
+
+  container.innerHTML = filtered.map((order, index) => `
+    <div class="order">
+
+      <div class="order-top">
+        <strong>Submission #${index + 1}</strong>
+        <span class="date">
+          ${escapeHTML(formatDate(order.createdAt))}
+        </span>
+      </div>
+
+      ${makeField("NUMBER", order.number)}
+      ${makeField("HOUSE ADDRESS", order.houseAddress)}
+      ${makeField("POSTAL CODE", order.postalCode)}
+
+      <button class="delete-btn"
+        onclick="deleteOrder('${order.id}')">
+        Delete Submission
+      </button>
+
+    </div>
+  `).join("");
+};
+
+function makeField(label, value) {
+  const safeValue = escapeHTML(value || "Not provided");
+  const copyValue = escapeHTML(value || "");
+
+  return `
+    <div class="field">
+      <label>${label}</label>
+      <div class="field-content">
+        <span>${safeValue}</span>
+        <button class="copy-btn"
+          onclick="copyText('${copyValue.replace(/'/g, '&#39;')}')">
+          Copy
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+</script>
+</body>
+</html>
